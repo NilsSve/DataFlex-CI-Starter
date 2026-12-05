@@ -65,3 +65,7 @@ AppHtml/Debug.asp linguist-vendored=true
 AppHtml/DfEngine/** linguist-vendored=true
 AppHtml/CssThemes/** linguist-vendored=true
 AppHtml/DataFlexReports/** linguist-vendored=true
+
+# The CI scripts are the pipeline's tooling, not the workspace's code: leave them out of the
+# language count, or the two PowerShell files outweigh the DataFlex sample and the repo shows as PowerShell.
+ci/** linguist-detectable=false
