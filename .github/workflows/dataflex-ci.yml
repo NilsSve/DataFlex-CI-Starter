@@ -1,0 +1,57 @@
+# DataFlex CI - builds the workspace and runs its DFUnit tests on every push and pull request.
+#
+# It runs on a SELF-HOSTED Windows runner: a machine of yours with DataFlex 26 installed and GitHub's
+# runner program on it. GitHub's own build machines have no DataFlex. See docs/RUNNER-SETUP.md.
+# Give the runner the labels self-hosted, windows and dataflex - the job below asks for all three.
+#
+# The two steps call the scripts in ci\, so a developer can run exactly the same thing on their own PC:
+#     .\ci\Build.ps1
+#     .\ci\Test.ps1
+name: DataFlex CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the run that is still going.
+concurrency:
+  group: dataflex-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Where df-cli is on the runner. Change it if DataFlex is installed somewhere else.
+  DF_CLI: 'C:\Program Files\DataFlex 26.0\Bin\df-cli.exe'
+  # 26.0.0+windows-64 for 64-bit programs, 26.0.0+windows-32 for 32-bit ones.
+  TOOLCHAIN: '26.0.0+windows-64'
+  # The test program df-cli builds, from the repository root (UnitTests.exe for a 32-bit build).
+  TEST_PROGRAM: 'Programs\UnitTests64.exe'
+  # Minutes before a test run that hangs - on an error box, say - is stopped.
+  TEST_TIMEOUT_MINUTES: '10'
+
+jobs:
+  build-and-test:
+    runs-on: [self-hosted, windows, dataflex]
+    timeout-minutes: 30
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Build the workspace (df-cli)
+        shell: powershell
+        run: .\ci\Build.ps1 -Toolchain $env:TOOLCHAIN
+
+      - name: Run the unit tests (DFUnit)
+        shell: powershell
+        run: .\ci\Test.ps1 -TestProgram $env:TEST_PROGRAM -TimeoutMinutes $env:TEST_TIMEOUT_MINUTES
+
+      - name: Keep the test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: test-results.xml
+          if-no-files-found: ignore

@@ -1,0 +1,29 @@
+# DataFlex 26 package cache: df-cli fills it again from DataFlexCIStarter.sws.lock on every build.
+/DfPkg/
+
+# Copied in by the DFUnit package on every install - its scaffold is already in AppSrc.
+/SetupUnitTests.bat
+/SetupUnitTests.ps1
+
+# Build output. Programs\Config.ws stays tracked: the programs need it to start.
+/Programs/*.exe
+/Programs/*.dbg
+**/AppSrc/**/*.prn
+**/AppSrc/**/*.dep
+**/AppSrc/**/*.err
+**/AppSrc/**/*.pbg
+**/AppSrc/**/*.prp
+**/AppSrc/**/*.pkd
+**/AppSrc/**/*.fld
+*.sws.lock.tmp
+
+# Test results
+/test-results.xml
+
+# Data: only the (empty) filelist is tracked.
+**/Data/**/*.dat
+**/Data/**/*.k*
+**/Data/**/*.hdr
+**/Data/**/*.vld
+**/Data/**/*.tag
+**/Data/**/*.log

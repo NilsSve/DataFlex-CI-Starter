@@ -1,0 +1,23 @@
+// PriceFunctions.pkg - a small piece of sample code for the tests to check.
+//
+// Replace it with your own code: the CI pipeline does not care what the code is, only that the
+// workspace builds and that the test program passes.
+
+// The price with VAT added, rounded to two decimals.
+Function PriceWithVat Global Number nPrice Number nVatPercent Returns Number
+    Number nResult nCents
+    Move (nPrice + (nPrice * nVatPercent / 100)) to nResult
+    // Round() answers an Integer: keep the cents in a Number before dividing, or the decimals are lost.
+    Move (Round(nResult * 100)) to nCents
+    Function_Return (nCents / 100)
+End_Function
+
+// The price after a discount. A discount above 100 percent gives 0, never a negative price.
+Function PriceAfterDiscount Global Number nPrice Number nDiscountPercent Returns Number
+    Number nCents
+    If (nDiscountPercent >= 100) Begin
+        Function_Return 0
+    End
+    Move (Round((nPrice - (nPrice * nDiscountPercent / 100)) * 100)) to nCents
+    Function_Return (nCents / 100)
+End_Function

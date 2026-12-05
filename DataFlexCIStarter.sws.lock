@@ -1,0 +1,8 @@
+{
+    "dependencies": {
+        "github.com/NilsSve/Library-DFUnit.git/RDC-DFUnit-Library": {
+            "ref": "0.1.2"
+        }
+    },
+    "lockVersion": "1.0.0"
+}

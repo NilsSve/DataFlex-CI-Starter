@@ -1,0 +1,32 @@
+// oPriceFunctions-Tests.pkg - the tests of PriceFunctions.pkg.
+//
+// The CI pipeline builds UnitTests.src and runs it unattended; a failing assert here fails the
+// pipeline. Try it: change an expected value below, push, and watch the check go red.
+
+Use DFUnit\Fixturing\Fixture.pkg
+Use PriceFunctions.pkg
+
+Object oPriceFunctions_Tests is a cTestFixture
+    Set psTestFixtureName to "Price functions"
+
+    { Published=True }
+    Procedure Test_Vat_Is_Added
+        Send AssertNAreEqual 125 (PriceWithVat(100, 25)) "100 with 25% VAT is 125."
+    End_Procedure
+
+    { Published=True }
+    Procedure Test_Vat_Is_Rounded_To_Cents
+        Send AssertNAreEqual 12.35 (PriceWithVat(9.88, 25)) "9.88 with 25% VAT is 12.35."
+    End_Procedure
+
+    { Published=True }
+    Procedure Test_Discount_Is_Taken_Off
+        Send AssertNAreEqual 80 (PriceAfterDiscount(100, 20)) "100 less 20% is 80."
+    End_Procedure
+
+    { Published=True }
+    Procedure Test_Discount_Never_Gives_A_Negative_Price
+        Send AssertNAreEqual 0 (PriceAfterDiscount(100, 150)) "A 150% discount gives 0."
+    End_Procedure
+
+End_Object
